@@ -1,0 +1,2 @@
+// TODO: implement Footer
+export {};

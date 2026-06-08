@@ -1,8 +1,130 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CompTrack — Compensation Intelligence Platform
+
+> Transparent, verified compensation data for software engineers. Zero login to read. Full fidelity on equity.
+
+---
+
+## Tech Stack
+
+| Layer | Choice | Rationale |
+|---|---|---|
+| Framework | Next.js 15 (App Router) | Server Components reduce client JS; parallel routes enable modal + panel UX without extra state |
+| Language | TypeScript (strict mode) | `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes` catch entire classes of runtime bugs at compile time |
+| Styling | Tailwind CSS v4 | CSS-native `@theme` tokens replace JS config; `@layer utilities` for the type scale; no runtime style computation |
+| State: URL | `useSearchParams` / `useRouter` | Filters, comparison IDs, active level tab — all shareable by design |
+| State: Server | React Query (TanStack) | Cache, deduplication, background revalidation for salary/company data |
+| State: Client | Zustand (planned) | Comparison session, user profile — cross-page, infrequent mutations |
+| Fonts | Hanken Grotesk + IBM Plex Mono | Grotesk for UI text; Mono for all numeric/compensation values (enforced as a rule) |
+| DB | Supabase (planned) | Postgres RLS for data privacy; Supabase Auth for submissions |
+| Linting | ESLint 9 flat config | Import ordering + `no-restricted-imports` enforces the inward-only dependency rule |
+| Formatting | Prettier | Single quotes, 100-char width, trailing commas |
+
+---
+
+## Architecture: Inward-Only Dependencies
+
+```
+app/pages  →  features/*  →  shared/*  →  design-system/*  →  tokens
+```
+
+Each layer may only import from layers below it — enforced as ESLint errors via `no-restricted-imports`.
+
+- `design-system/` is project-agnostic (could be an npm package)
+- `shared/` knows the compensation domain, not any specific page
+- `features/` compose shared components with business logic
+- `app/` pages compose features, pass server data as props
+- Cross-feature communication: URL params, Zustand stores in `lib/store/`, or extract to `shared/`
+
+---
+
+## Typography Rule
+
+| Token | Font | Use |
+|---|---|---|
+| `text-data-lg/md/sm` | IBM Plex Mono | **Every** compensation number, percentage, percentile |
+| `text-headline-sm` | Hanken Grotesk 600 | Section headers |
+| `text-label-caps` | Hanken Grotesk 600 + uppercase | Column headers, KPI labels |
+| `text-body-md/sm` | Hanken Grotesk | UI text, descriptions |
+
+Any compensation value not in `font-mono` is a visual bug.
+
+---
+
+## State Management
+
+| State | Where | Why |
+|---|---|---|
+| Filters (companies, levels, geo) | URL params | Shareable, bookmarkable, SSR-readable |
+| Comparison IDs | URL `?ids=google:L5,meta:E5` | Sharing a comparison is a product feature |
+| Active level tab | URL `?level=L3` | Deep-linkable |
+| Theme | `localStorage` + `html.class` | Persists; set before paint to avoid flash |
+| Comparison session | Zustand synced from URL | Reactive mirror; URL is source of truth |
+| Add Salary form | Component state | Ephemeral — lost on dismiss is correct |
+| Salary/company data | React Query | Server state: cache + revalidate |
+
+---
+
+## Folder Structure
+
+```
+src/
+├── app/                    # Next.js App Router — routes only
+│   ├── (marketing)/        # Landing page — no app shell
+│   ├── (platform)/         # App pages with AppShell layout
+│   │   ├── explorer/
+│   │   ├── compare/
+│   │   ├── companies/[slug]/@levelPanel/
+│   │   ├── level-map/
+│   │   └── trends/
+│   ├── @modal/             # Parallel route: Add Salary modal
+│   └── api/
+├── features/               # explorer/ compare/ companies/ level-map/ trends/ salary-submission/
+├── shared/                 # components/ hooks/ utils/ types/
+├── design-system/          # tokens/ primitives/ composites/
+└── lib/                    # api/ query/ store/
+```
+
+---
 
 ## Getting Started
 
-First, run the development server:
+```bash
+cp .env.local.example .env.local   # fill in Supabase keys at minimum
+npm install
+npm run dev                         # → http://localhost:3000
+npm run type-check
+npm run lint
+npm run format
+```
+
+---
+
+## Implementation Phases
+
+| Phase | Scope | Status |
+|---|---|---|
+| **1 — Foundation** | Tooling, tokens, folder structure, types | ✅ Done |
+| **2 — Shell** | AppShell, TopNav, Sidebar, Footer, dark mode | Next |
+| **3 — Explorer** | SalaryTable, filters, URL state, mock data | Planned |
+| **4 — Comparison** | ComparisonBar, Compare page, offer ranking | Planned |
+| **5 — Company Profile** | Hero, KPI bento, level tabs, percentile bar | Planned |
+| **6 — Data Layer** | Supabase integration, React Query | Planned |
+| **7 — Add Salary** | Multi-step form, offer letter upload | Planned |
+| **8 — Enhancement** | Level Map, Trends, negotiation workspace | Planned |
+
+---
+
+## Key Product Bets
+
+1. **Zero login to read** — trust flywheel vs Levels.fyi paywall
+2. **Equity with full fidelity** — vesting, cliff, type (RSU/ESOP/ISO), not a flat annual number
+3. **Distribution shape** — histogram reveals bimodal distributions that percentile bars hide
+4. **Persistent underpaid signal** — quarterly benchmark, not just at-offer moment
+5. **Negotiation workspace** — market data → actionable counter-offer
+
+---
+
+## Previous README content (bootstrapper info)
 
 ```bash
 npm run dev

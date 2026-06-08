@@ -1,0 +1,3 @@
+// TODO: implement CoLAdjCard
+// Feature: compare — imports from @/shared/* and @/design-system/* only
+export {};

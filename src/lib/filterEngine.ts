@@ -64,6 +64,9 @@ export function runFilterEngine(
     ...(params.locations.length  ? { locations: params.locations } : {}),
     ...(params.salaryMin > 0     ? { tcMin: params.salaryMin }     : {}),
     ...(params.salaryMax > 0     ? { tcMax: params.salaryMax }     : {}),
+    ...(params.q?.trim()         ? { query: params.q.trim() }      : {}),
+    ...(params.yoeMin > 0        ? { yoeMin: params.yoeMin }        : {}),
+    ...(params.yoeMax > 0        ? { yoeMax: params.yoeMax }        : {}),
   };
 
   const filtersActive =
@@ -71,7 +74,10 @@ export function runFilterEngine(
     params.levels.length    > 0 ||
     params.locations.length > 0 ||
     params.salaryMin        > 0 ||
-    params.salaryMax        > 0;
+    params.salaryMax        > 0 ||
+    params.yoeMin           > 0 ||
+    params.yoeMax           > 0 ||
+    (params.q?.trim().length ?? 0) > 0;
 
   // 1. Filter
   const filtered = filtersActive
@@ -134,5 +140,9 @@ export function clearFilterParams(current: FilterParams): FilterParams {
     sortBy:    current.sortBy,
     sortOrder: current.sortOrder,
     page:      1,
+    q:         '',
+    ps:        current.ps,
+    yoeMin:    0,
+    yoeMax:    0,
   };
 }

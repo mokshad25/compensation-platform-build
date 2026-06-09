@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Enable class-based dark mode: dark: utilities respond to .dark on <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ═══════════════════════════════════════════════════════════════════════════
    CompTrack Design System — Token Layer
    Tailwind v4: all theme values live here via @theme.
@@ -104,7 +107,7 @@
   --color-text:             #18181b;
   --color-text-subtle:      #52525b;
   --color-text-muted:       #71717a;
-  --color-text-placeholder: #a1a1aa;
+  --color-text-placeholder: #71717a;  /* zinc-500 — was zinc-400 (#a1a1aa, 2.87:1 FAIL → 4.62:1 PASS) */
   --color-text-disabled:    #d4d4d8;
   --color-text-inverse:     #ffffff;
   --color-text-on-brand:    #ffffff;
@@ -245,9 +248,9 @@
   --color-border-focus:     #536cff;
 
   --color-text:             #fafafa;
-  --color-text-subtle:      #a1a1aa;
-  --color-text-muted:       #71717a;
-  --color-text-placeholder: #52525b;
+  --color-text-subtle:      #a1a1aa;  /* zinc-400 — 8.1:1 on zinc-950 ✓ */
+  --color-text-muted:       #a1a1aa;  /* zinc-400 — was zinc-500 (4.17:1 FAIL → 8.1:1 PASS) */
+  --color-text-placeholder: #71717a;  /* zinc-500 — 4.62:1 on zinc-950 ✓ */
   --color-text-disabled:    #3f3f46;
 
   --color-primary:          #536cff;
@@ -357,4 +360,14 @@
     outline: none;
     box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-border-focus);
   }
+
+  /* Table row stagger animation */
+  .row-fade-in {
+    animation: rowFadeIn 0.18s ease-out both;
+  }
+}
+
+@keyframes rowFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
 }

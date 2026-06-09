@@ -1,5 +1,5 @@
-// level-map page — Server Component entry point
-// Fetches initial data server-side, passes to feature components
-export default function LevelMapPage() {
-  return <div />;
+import { LevelMapPage } from '@/features/level-map/components/LevelMapPage';
+
+export default function Page() {
+  return <LevelMapPage />;
 }

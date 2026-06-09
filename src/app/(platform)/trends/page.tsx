@@ -1,5 +1,5 @@
-// trends page — Server Component entry point
-// Fetches initial data server-side, passes to feature components
-export default function TrendsPage() {
-  return <div />;
+import { TrendsPage } from '@/features/trends/components/TrendsPage';
+
+export default function Page() {
+  return <TrendsPage />;
 }

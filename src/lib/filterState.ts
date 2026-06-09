@@ -36,6 +36,9 @@ export type SortOrder = (typeof SORT_ORDER_VALUES)[number];
 
 /* ── Parser definitions ──────────────────────────────────────────────── */
 
+export const PAGE_SIZE_VALUES = [25, 50, 100] as const;
+export type PageSize = (typeof PAGE_SIZE_VALUES)[number];
+
 export const filterParsers = {
   /** Company slugs — multi-select, e.g. ?companies=google&companies=meta */
   companies:  parseAsArrayOf(parseAsString).withDefault([]),
@@ -53,6 +56,14 @@ export const filterParsers = {
   sortOrder:  parseAsStringLiteral(SORT_ORDER_VALUES).withDefault('desc'),
   /** 1-based page index */
   page:       parseAsInteger.withDefault(1),
+  /** Full-text search across company, role, location */
+  q:          parseAsString.withDefault(''),
+  /** Rows per page */
+  ps:         parseAsInteger.withDefault(25),
+  /** Min years of experience (0 = no lower bound) */
+  yoeMin:     parseAsInteger.withDefault(0),
+  /** Max years of experience (0 = no upper bound) */
+  yoeMax:     parseAsInteger.withDefault(0),
 } as const;
 
 /** Inferred filter state type (matches useQueryStates output) */
@@ -65,6 +76,10 @@ export type FilterParams = {
   sortBy:     SortBy;
   sortOrder:  SortOrder;
   page:       number;
+  q:          string;
+  ps:         number;
+  yoeMin:     number;
+  yoeMax:     number;
 };
 
 /** Default values (mirrors parser defaults — single source of truth) */
@@ -77,6 +92,10 @@ export const DEFAULT_FILTER_PARAMS: FilterParams = {
   sortBy:     'total_compensation',
   sortOrder:  'desc',
   page:       1,
+  q:          '',
+  ps:         25,
+  yoeMin:     0,
+  yoeMax:     0,
 };
 
 /**
